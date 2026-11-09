@@ -1,0 +1,13 @@
+Django>=6.1,<6.2
+djangorestframework>=3.15
+django-filter>=24.0
+google-genai>=0.3
+Pillow>=10.0
+psycopg2-binary>=2.9
+
+# Ajouts pour la production (Render)
+gunicorn>=22.0          # serveur WSGI de production (remplace runserver)
+whitenoise>=6.7          # sert les fichiers statiques (admin Django) sans service à part
+dj-database-url>=2.2     # traduit la variable DATABASE_URL fournie par Render
+django-storages>=1.14    # stockage fichiers médias vers Cloudflare R2
+boto3>=1.34               # client S3 (R2 est compatible S3), requis par django-storages

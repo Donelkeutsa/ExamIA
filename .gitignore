@@ -1,0 +1,20 @@
+﻿# Secrets
+.env
+*.env
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Django
+media/
+staticfiles/
+db.sqlite3
+*.log
+rapport_import.txt
+
+# Editeurs
+.idea/
+.vscode/
