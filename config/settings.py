@@ -12,11 +12,11 @@ import os
 from pathlib import Path
 
 import dj_database_url
-
-   from dotenv import load_dotenv
-   load_dotenv(BASE_DIR / ".env")
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+
 
 # SECURITY WARNING: en production, DEFINIS la variable d'environnement
 # SECRET_KEY sur Render avec une vraie valeur aléatoire (jamais celle
@@ -32,7 +32,7 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 # En production, définis ALLOWED_HOSTS avec ton vrai domaine Render
 # (ex: "examia-backend.onrender.com"), plusieurs domaines séparés par
 # des virgules si besoin. En local, '*' reste accepté.
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", "192.168.19.51"] if DEBUG else os.environ.get('ALLOWED_HOSTS', '').split(',')
+ALLOWED_HOSTS = ["*"] if DEBUG else os.environ.get('ALLOWED_HOSTS', '').split(',')
 
 # Application definition
 
@@ -118,7 +118,7 @@ else:
             'ENGINE': 'django.db.backends.postgresql',
             'NAME': 'examia',
             'USER': 'examia_user',
-            'PASSWORD': '***SUPPRIME***',
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
             'HOST': 'localhost',
             'PORT': '5432',
         }
@@ -190,7 +190,7 @@ else:
 
 # Clé API Google Gemini pour la fonctionnalité IA.
 GEMINI_API_KEY = os.environ.get(
-    'GEMINI_API_KEY', '***SUPPRIME***'
+    'GEMINI_API_KEY', ''
 )
 
 # Nombre maximum d'appels IA "coûteux" (correction + question libre)
@@ -209,6 +209,6 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'kkeutsafils@gmail.com')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '***SUPPRIME***')
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = f'ExamIA <{EMAIL_HOST_USER}>'
