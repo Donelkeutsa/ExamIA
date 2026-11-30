@@ -99,6 +99,14 @@ python manage.py runserver 0.0.0.0:55000
 
 L'API est disponible sur `http://127.0.0.1:55000/api/`.
 
+
+## Sécurité
+
+- Aucun secret dans le code : toutes les clés sont lues depuis un fichier `.env` non versionné
+- Historique Git nettoyé avec `git filter-repo` (anciennes clés supprimées et révoquées)
+- Hook **gitleaks** (via pre-commit) qui bloque automatiquement tout commit contenant un secret
+
+<img src="docs/captures/hook_gitleaks.png" alt="gitleaks bloque un commit contenant une clé" width="600">
 ## Vidéo démo
 
 ## Auteur
