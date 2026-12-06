@@ -1,0 +1,15 @@
+# Configuration du linter Ruff (https://docs.astral.sh/ruff/)
+target-version = "py313"
+line-length = 100
+extend-exclude = ["core/migrations", "venv", ".venv"]
+
+[lint]
+# E/W : style PEP 8 · F : erreurs (variables inutilisées, imports manquants…)
+# I : ordre des imports · UP : syntaxe Python moderne · B : bugs fréquents
+select = ["E", "W", "F", "I", "UP", "B"]
+ignore = [
+    "E501",  # lignes longues : les prompts et messages en français sont volontairement longs
+]
+
+[lint.per-file-ignores]
+"config/settings_test.py" = ["F403", "F405"]  # import * des réglages de base, voulu

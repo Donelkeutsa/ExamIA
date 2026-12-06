@@ -3,9 +3,9 @@ import time
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from core.models import InteractionIA, Question, Quiz, ReponseOption, Sujet
 from core.domain.exceptions import ErreurServiceIA
 from core.infrastructure.gemini import generer_quiz_depuis_sujet
+from core.models import InteractionIA, Question, Quiz, ReponseOption, Sujet
 
 
 class Command(BaseCommand):

@@ -2,7 +2,6 @@ from django.core.management.base import BaseCommand
 
 from core.models import Classe, Matiere, Serie, SerieClasseMatiere
 
-
 # Coefficients à titre indicatif V1 — à ajuster si tu as les grilles
 # officielles précises par série. Non bloquant pour tester l'app.
 #

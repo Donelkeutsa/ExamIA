@@ -1,6 +1,6 @@
 """Cas d'usage des comptes élèves : inscription, confirmation, connexion, déconnexion."""
 
-from typing import Callable
+from collections.abc import Callable
 
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
@@ -47,7 +47,7 @@ def inscrire(
     try:
         validate_email(email)
     except ValidationError:
-        raise DonneesInvalides("Adresse email invalide.")
+        raise DonneesInvalides("Adresse email invalide.") from None
     verifier_mot_de_passe(mot_de_passe)
 
     if User.objects.filter(username=email).exists():
@@ -72,9 +72,9 @@ def confirmer_email(code_signe: str) -> None:
     try:
         user_id = int(_signataire.unsign(code_signe, max_age=DUREE_VALIDITE_LIEN_SECONDES))
     except SignatureExpired:
-        raise LienExpire()
+        raise LienExpire() from None
     except BadSignature:
-        raise LienInvalide()
+        raise LienInvalide() from None
 
     user = User.objects.filter(id=user_id).first()
     if not user:
