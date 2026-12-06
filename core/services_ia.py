@@ -24,8 +24,9 @@ MODELE_GEMINI = "gemini-3.6-flash"  # gemini-2.5-flash a été retiré pour les 
 logger = logging.getLogger(__name__)
 
 
-class ErreurServiceIA(Exception):
-    """Levée quand l'appel à l'IA échoue (clé manquante, quota, réseau...)."""
+# Déplacée dans la couche domaine (Clean Architecture) ; ré-exportée ici
+# pour que les modules pas encore migrés continuent de fonctionner.
+from core.domain.exceptions import ErreurServiceIA  # noqa: E402,F401
 
 
 def _message_erreur_propre(exc, contexte=""):
@@ -64,58 +65,8 @@ def _get_client():
     return genai.Client(api_key=api_key)
 
 
-def construire_prompt_explication(question, option_choisie_texte=None):
-    """
-    Construit le prompt envoyé à l'IA pour expliquer une question de
-    quiz. Inclut le contexte (matière, niveau) pour une explication
-    adaptée au programme camerounais du secondaire.
-    """
-    matiere = question.quiz.matiere.nom
-    classe = question.quiz.classe.nom
-    serie = question.quiz.serie.code
-
-    options_texte = "\n".join(
-        f"- {opt.texte}" + (" (BONNE RÉPONSE)" if opt.est_correcte else "")
-        for opt in question.options.all()
-    )
-
-    prompt = (
-        f"Tu es un professeur de {matiere} pour un élève de {classe} "
-        f"série {serie} au Cameroun, qui prépare le Probatoire/Baccalauréat.\n\n"
-        f"Question posée à l'élève :\n{question.enonce}\n\n"
-        f"Options proposées :\n{options_texte}\n\n"
-    )
-
-    if option_choisie_texte:
-        prompt += f"L'élève a répondu : \"{option_choisie_texte}\"\n\n"
-
-    prompt += (
-        "Explique en français, de façon claire et concise (4 à 6 phrases "
-        "maximum), pourquoi la bonne réponse est correcte. Si l'élève a "
-        "choisi une mauvaise réponse, explique aussi brièvement pourquoi "
-        "ce choix est incorrect. Adapte le niveau d'explication à un "
-        "élève de lycée. Ne répète pas l'énoncé, va directement à "
-        "l'explication."
-    )
-    return prompt
-
-
-def generer_explication(prompt):
-    """
-    Appelle l'API Gemini et renvoie le texte généré.
-    Lève ErreurServiceIA en cas d'échec (clé absente, réseau, quota...).
-    """
-    client = _get_client()
-    try:
-        reponse = client.models.generate_content(
-            model=MODELE_GEMINI,
-            contents=prompt,
-        )
-        return reponse.text.strip()
-    except ErreurServiceIA:
-        raise
-    except Exception as exc:  # noqa: BLE001 — on veut capturer toute erreur du SDK
-        raise ErreurServiceIA(_message_erreur_propre(exc, "explication")) from exc
+# construire_prompt_explication -> core/domain/prompts.py
+# generer_explication           -> core/infrastructure/gemini.py
 
 
 # ------------------------------------------------------------

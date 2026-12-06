@@ -9,7 +9,7 @@ from .views import (
     SerieViewSet,
     SujetViewSet,
 )
-from .views_ia import ExpliquerQuestionView
+from .interface.views.explication import ExpliquerQuestionView
 from .views_correction import CorrigerReponseView
 from .views_chat import ChatIAView, ConversationsIAView, QuotaIAView
 from .views_auth import (
