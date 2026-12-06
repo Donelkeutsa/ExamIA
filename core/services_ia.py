@@ -76,109 +76,17 @@ def _get_client():
 # ne déclenchent aucun appel réel à l'IA.
 # ------------------------------------------------------------
 
-TYPES_SOUMIS_AU_QUOTA = [
-    InteractionIA.TypeInteraction.CORRECTION,
-    InteractionIA.TypeInteraction.QUESTION_LIBRE,
-]
-
-
 def quota_restant(user):
-    """
-    Renvoie (autorise: bool, utilises: int, limite: int) pour cet
-    utilisateur, sur la journée en cours.
-    """
-    limite = getattr(settings, "QUOTA_IA_QUOTIDIEN", 10)
-    aujourdhui = timezone.localdate()
-    utilises = InteractionIA.objects.filter(
-        user=user,
-        date_creation__date=aujourdhui,
-        type_interaction__in=TYPES_SOUMIS_AU_QUOTA,
-    ).count()
-    return (utilises < limite, utilises, limite)
+    """Transition : délègue à core/services/quota.py (Clean Architecture).
+    Renvoie (autorise, utilises, limite) comme avant, pour le chat pas encore migré."""
+    from core.services.quota import etat_quota
+
+    etat = etat_quota(user)
+    return (etat.autorise, etat.utilises, etat.limite)
 
 
-# ------------------------------------------------------------
-# CORRECTION DE RÉPONSE (texte et/ou photo de copie manuscrite)
-# ------------------------------------------------------------
-
-def construire_prompt_correction(sujet=None, texte_reponse=None, a_une_image=False):
-    contexte = ""
-    if sujet:
-        contexte = (
-            f"Sujet d'examen concerné : {sujet.matiere.nom}, {sujet.classe.nom} "
-            f"série {sujet.serie.code}, session {sujet.get_session_display()} "
-            f"{sujet.annee}.\n\n"
-        )
-        if sujet.fichier_sujet:
-            contexte += (
-                "Le PDF du sujet original est joint ci-après — il contient "
-                "les VRAIES questions posées à l'examen. Base ta correction "
-                "sur ces questions précises, pas sur des questions "
-                "génériques du même thème.\n\n"
-            )
-
-    prompt = (
-        "Tu es un professeur qui corrige la copie d'un élève camerounais "
-        "de l'enseignement secondaire, qui prépare le Probatoire/Baccalauréat.\n\n"
-        f"{contexte}"
-    )
-
-    if a_une_image:
-        prompt += (
-            "La réponse de l'élève est fournie en photo ci-jointe (copie "
-            "manuscrite). Lis-la attentivement avant de corriger — si "
-            "certains passages sont illisibles, dis-le plutôt que "
-            "d'inventer leur contenu.\n\n"
-        )
-
-    if texte_reponse:
-        prompt += f"Réponse de l'élève :\n{texte_reponse}\n\n"
-
-    prompt += (
-        "Corrige cette réponse comme le ferait un professeur bienveillant "
-        "mais rigoureux : signale ce qui est juste, ce qui est faux ou "
-        "incomplet, et donne une appréciation générale en 6 à 10 phrases "
-        "maximum. Termine par une estimation de note sur 20 si le contenu "
-        "fourni permet raisonnablement d'en donner une. Réponds en français."
-    )
-    return prompt
-
-
-def generer_correction(
-    prompt,
-    image_bytes=None,
-    image_mime_type=None,
-    sujet_pdf_bytes=None,
-):
-    """
-    Comme generer_explication, mais accepte en plus :
-    - une image en multimodal (photo de la copie manuscrite) ;
-    - le PDF du sujet original (pour que l'IA voie les VRAIES questions
-      posées, sans quoi elle corrige à l'aveugle sur la seule base du
-      texte de l'élève, sans jamais savoir ce qui était demandé).
-    """
-    client = _get_client()
-    contenu = [prompt]
-    if sujet_pdf_bytes:
-        contenu.append(
-            types.Part.from_bytes(
-                data=sujet_pdf_bytes, mime_type="application/pdf"
-            )
-        )
-    if image_bytes:
-        contenu.append(
-            types.Part.from_bytes(data=image_bytes, mime_type=image_mime_type)
-        )
-    try:
-        reponse = client.models.generate_content(
-            model=MODELE_GEMINI,
-            contents=contenu,
-        )
-        return reponse.text.strip()
-    except ErreurServiceIA:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        raise ErreurServiceIA(_message_erreur_propre(exc, "correction")) from exc
+# construire_prompt_correction -> core/domain/prompts.py
+# generer_correction           -> core/infrastructure/gemini.py (pièces jointes)
 
 
 # ------------------------------------------------------------

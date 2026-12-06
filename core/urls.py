@@ -10,7 +10,7 @@ from .views import (
     SujetViewSet,
 )
 from .interface.views.explication import ExpliquerQuestionView
-from .views_correction import CorrigerReponseView
+from .interface.views.correction import CorrigerReponseView
 from .views_chat import ChatIAView, ConversationsIAView, QuotaIAView
 from .views_auth import (
     ConnexionView,
@@ -20,7 +20,7 @@ from .views_auth import (
     VerifierEmailView,
 )
 from .views_quiz_pool import QuizPoolView
-from .views_resultats import SoumettreResultatView
+from .interface.views.resultats import SoumettreResultatView
 
 router = DefaultRouter()
 router.register("classes", ClasseViewSet, basename="classe")
