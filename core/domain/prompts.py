@@ -113,3 +113,87 @@ def construire_prompt_correction(
         "fourni permet raisonnablement d'en donner une. Réponds en français."
     )
     return prompt
+
+
+# ------------------------------------------------------------
+# CHAT
+# ------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class MessageHistorique:
+    de_l_eleve: bool
+    contenu: str
+
+
+@dataclass(frozen=True)
+class ContexteChatSujet:
+    matiere: str
+    classe: str
+    serie: str
+    a_un_pdf: bool
+
+
+def construire_prompt_chat(
+    message: str,
+    historique: list[MessageHistorique] | None = None,
+    sujet: ContexteChatSujet | None = None,
+    enonce_question: str | None = None,
+) -> str:
+    """Prompt pour répondre à l'élève dans le chat, avec l'historique récent."""
+    contexte = ""
+    if enonce_question:
+        contexte = f"Contexte : l'élève travaille sur la question « {enonce_question} ».\n\n"
+    elif sujet:
+        contexte = (
+            f"Contexte : l'élève travaille sur un sujet de {sujet.matiere}, "
+            f"{sujet.classe} série {sujet.serie}.\n\n"
+        )
+        if sujet.a_un_pdf:
+            contexte += (
+                "Le PDF du sujet original est joint ci-après — il contient "
+                "les vraies questions de l'épreuve. Appuie-toi dessus pour "
+                "répondre, plutôt que de demander à l'élève de te "
+                "retranscrire l'énoncé.\n\n"
+            )
+
+    historique_texte = ""
+    for m in historique or []:
+        role = "Élève" if m.de_l_eleve else "Toi"
+        historique_texte += f"{role} : {m.contenu}\n"
+
+    prompt = (
+        "Tu es un professeur particulier bienveillant qui aide un élève "
+        "camerounais du secondaire à préparer le Probatoire/Baccalauréat. "
+        "Réponds toujours en français, de façon claire et concise (quelques "
+        "phrases, sauf si l'élève demande explicitement plus de détails).\n\n"
+        f"{contexte}"
+    )
+    if historique_texte:
+        prompt += f"Historique récent de la conversation :\n{historique_texte}\n"
+    prompt += f"Nouvelle question de l'élève : {message}"
+    return prompt
+
+
+PROMPT_EXTRACTION_SUJET = (
+    "Transcris fidèlement l'intégralité du texte de ce sujet "
+    "d'examen (consignes, énoncés, questions), tel qu'il apparaît "
+    "dans le document, sans le résumer ni l'interpréter et sans "
+    "rajouter aucun commentaire de ta part.\n\n"
+    "Mets-le en forme en Markdown propre et sobre : "
+    "## pour les titres de grandes parties seulement (pas de "
+    "mise en gras excessive du texte courant), et un vrai "
+    "tableau Markdown (colonnes séparées par des |, ligne "
+    "d'en-tête suivie d'une ligne de tirets) si le sujet en "
+    "contient un. Réponds uniquement avec le texte transcrit, "
+    "rien d'autre avant ou après."
+)
+
+
+def libelle_conversation(libelle_sujet: str | None, enonce_question: str | None) -> str:
+    """Titre affiché dans la liste des conversations."""
+    if libelle_sujet:
+        return libelle_sujet
+    if enonce_question:
+        return enonce_question[:60]
+    return "Discussion libre"

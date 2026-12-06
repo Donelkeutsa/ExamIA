@@ -11,7 +11,7 @@ from .views import (
 )
 from .interface.views.explication import ExpliquerQuestionView
 from .interface.views.correction import CorrigerReponseView
-from .views_chat import ChatIAView, ConversationsIAView, QuotaIAView
+from .interface.views.chat import ChatIAView, ConversationsIAView, QuotaIAView
 from .views_auth import (
     ConnexionView,
     DeconnexionView,

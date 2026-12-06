@@ -70,20 +70,9 @@ def _get_client():
 
 
 # ------------------------------------------------------------
-# QUOTA — un appareil ne peut déclencher qu'un nombre limité
-# d'appels IA "coûteux" (correction + question libre) par jour.
-# Les explications servies depuis le cache ne comptent pas : elles
-# ne déclenchent aucun appel réel à l'IA.
+# QUOTA -> core/domain/quota.py (règle) + core/services/quota.py (comptage)
+# CORRECTION
 # ------------------------------------------------------------
-
-def quota_restant(user):
-    """Transition : délègue à core/services/quota.py (Clean Architecture).
-    Renvoie (autorise, utilises, limite) comme avant, pour le chat pas encore migré."""
-    from core.services.quota import etat_quota
-
-    etat = etat_quota(user)
-    return (etat.autorise, etat.utilises, etat.limite)
-
 
 # construire_prompt_correction -> core/domain/prompts.py
 # generer_correction           -> core/infrastructure/gemini.py (pièces jointes)
@@ -93,61 +82,8 @@ def quota_restant(user):
 # CHAT — questions libres ou liées à un sujet/quiz précis
 # ------------------------------------------------------------
 
-def construire_prompt_chat(message, historique=None, sujet=None, question=None):
-    contexte = ""
-    if question:
-        contexte = f"Contexte : l'élève travaille sur la question « {question.enonce} ».\n\n"
-    elif sujet:
-        contexte = (
-            f"Contexte : l'élève travaille sur un sujet de {sujet.matiere.nom}, "
-            f"{sujet.classe.nom} série {sujet.serie.code}.\n\n"
-        )
-        if sujet.fichier_sujet:
-            contexte += (
-                "Le PDF du sujet original est joint ci-après — il contient "
-                "les vraies questions de l'épreuve. Appuie-toi dessus pour "
-                "répondre, plutôt que de demander à l'élève de te "
-                "retranscrire l'énoncé.\n\n"
-            )
-
-    historique_texte = ""
-    if historique:
-        for m in historique:
-            role = "Élève" if m.role == "ELEVE" else "Toi"
-            historique_texte += f"{role} : {m.contenu}\n"
-
-    prompt = (
-        "Tu es un professeur particulier bienveillant qui aide un élève "
-        "camerounais du secondaire à préparer le Probatoire/Baccalauréat. "
-        "Réponds toujours en français, de façon claire et concise (quelques "
-        "phrases, sauf si l'élève demande explicitement plus de détails).\n\n"
-        f"{contexte}"
-    )
-    if historique_texte:
-        prompt += f"Historique récent de la conversation :\n{historique_texte}\n"
-    prompt += f"Nouvelle question de l'élève : {message}"
-    return prompt
-
-
-def generer_reponse_chat(prompt, sujet_pdf_bytes=None):
-    client = _get_client()
-    contenu = [prompt]
-    if sujet_pdf_bytes:
-        contenu.append(
-            types.Part.from_bytes(
-                data=sujet_pdf_bytes, mime_type="application/pdf"
-            )
-        )
-    try:
-        reponse = client.models.generate_content(
-            model=MODELE_GEMINI,
-            contents=contenu,
-        )
-        return reponse.text.strip()
-    except ErreurServiceIA:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        raise ErreurServiceIA(_message_erreur_propre(exc, "chat")) from exc
+# construire_prompt_chat -> core/domain/prompts.py
+# generer_reponse_chat   -> FournisseurGemini.generer_texte (pièces jointes)
 
 
 # ------------------------------------------------------------
@@ -243,34 +179,5 @@ def generer_quiz_depuis_sujet(sujet_pdf_bytes, sujet=None):
 # dans la conversation (l'élève lit et répond sans quitter le fil).
 # ------------------------------------------------------------
 
-def extraire_contenu_sujet(sujet_pdf_bytes):
-    """
-    Transcrit fidèlement le texte d'un sujet d'examen (PDF) — utilisé
-    une seule fois par sujet (résultat mis en cache sur Sujet.contenu_extrait),
-    jamais par élève.
-    """
-    client = _get_client()
-    prompt = (
-        "Transcris fidèlement l'intégralité du texte de ce sujet "
-        "d'examen (consignes, énoncés, questions), tel qu'il apparaît "
-        "dans le document, sans le résumer ni l'interpréter et sans "
-        "rajouter aucun commentaire de ta part.\n\n"
-        "Mets-le en forme en Markdown propre et sobre : "
-        "## pour les titres de grandes parties seulement (pas de "
-        "mise en gras excessive du texte courant), et un vrai "
-        "tableau Markdown (colonnes séparées par des |, ligne "
-        "d'en-tête suivie d'une ligne de tirets) si le sujet en "
-        "contient un. Réponds uniquement avec le texte transcrit, "
-        "rien d'autre avant ou après."
-    )
-    contenu = [
-        prompt,
-        types.Part.from_bytes(data=sujet_pdf_bytes, mime_type="application/pdf"),
-    ]
-    try:
-        reponse = client.models.generate_content(model=MODELE_GEMINI, contents=contenu)
-        return reponse.text.strip()
-    except Exception as exc:  # noqa: BLE001
-        raise ErreurServiceIA(
-            _message_erreur_propre(exc, "extraction sujet")
-        ) from exc
+
+# extraire_contenu_sujet -> PROMPT_EXTRACTION_SUJET (domain/prompts.py) + FournisseurGemini
