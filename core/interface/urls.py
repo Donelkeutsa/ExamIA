@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from .views import (
+from .views.catalogue import (
     ClasseViewSet,
     MatiereViewSet,
     QuizViewSet,
@@ -9,18 +9,18 @@ from .views import (
     SerieViewSet,
     SujetViewSet,
 )
-from .interface.views.explication import ExpliquerQuestionView
-from .interface.views.correction import CorrigerReponseView
-from .interface.views.chat import ChatIAView, ConversationsIAView, QuotaIAView
-from .interface.views.auth import (
+from .views.explication import ExpliquerQuestionView
+from .views.correction import CorrigerReponseView
+from .views.chat import ChatIAView, ConversationsIAView, QuotaIAView
+from .views.auth import (
     ConnexionView,
     DeconnexionView,
     InscriptionView,
     ProfilView,
     VerifierEmailView,
 )
-from .views_quiz_pool import QuizPoolView
-from .interface.views.resultats import SoumettreResultatView
+from .views.quiz_pool import QuizPoolView
+from .views.resultats import SoumettreResultatView
 
 router = DefaultRouter()
 router.register("classes", ClasseViewSet, basename="classe")

@@ -1,8 +1,8 @@
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Question
-from .serializers import QuestionSerializer
+from core.models import Question
+from core.interface.serializers import QuestionSerializer
 
 
 class QuizPoolView(APIView):
