@@ -31,3 +31,9 @@ class FournisseurIA(Protocol):
         `contexte` sert uniquement aux logs (ex. "explication").
         """
         ...
+
+
+class EnvoyeurEmail(Protocol):
+    def envoyer(self, destinataire: str, sujet: str, corps: str) -> None:
+        """Envoie un e-mail. Lève une exception en cas d'échec."""
+        ...

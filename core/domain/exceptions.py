@@ -21,3 +21,23 @@ class QuotaDepasse(Exception):
         super().__init__(
             f"Quota quotidien atteint ({etat.utilises}/{etat.limite}). Réessaie demain."
         )
+
+
+class IdentifiantsInvalides(Exception):
+    """Email ou mot de passe incorrect."""
+
+
+class EmailNonConfirme(Exception):
+    """Le mot de passe est bon, mais l'adresse email n'a pas encore été confirmée."""
+
+
+class ErreurEnvoiEmail(Exception):
+    """L'e-mail de confirmation n'a pas pu être envoyé."""
+
+
+class LienExpire(Exception):
+    """Le lien de confirmation est trop ancien."""
+
+
+class LienInvalide(Exception):
+    """Le lien de confirmation a été modifié ou n'est pas reconnu."""

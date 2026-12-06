@@ -12,7 +12,7 @@ from .views import (
 from .interface.views.explication import ExpliquerQuestionView
 from .interface.views.correction import CorrigerReponseView
 from .interface.views.chat import ChatIAView, ConversationsIAView, QuotaIAView
-from .views_auth import (
+from .interface.views.auth import (
     ConnexionView,
     DeconnexionView,
     InscriptionView,
