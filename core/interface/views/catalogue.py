@@ -1,7 +1,6 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 
-from core.models import Classe, Matiere, Quiz, Serie, SerieClasseMatiere, Sujet
 from core.interface.serializers import (
     ClasseSerializer,
     MatiereSerializer,
@@ -11,6 +10,7 @@ from core.interface.serializers import (
     SerieSerializer,
     SujetSerializer,
 )
+from core.models import Classe, Matiere, Quiz, Serie, SerieClasseMatiere, Sujet
 
 
 class ClasseViewSet(viewsets.ReadOnlyModelViewSet):

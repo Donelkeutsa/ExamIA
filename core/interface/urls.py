@@ -1,6 +1,13 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
+from .views.auth import (
+    ConnexionView,
+    DeconnexionView,
+    InscriptionView,
+    ProfilView,
+    VerifierEmailView,
+)
 from .views.catalogue import (
     ClasseViewSet,
     MatiereViewSet,
@@ -9,16 +16,9 @@ from .views.catalogue import (
     SerieViewSet,
     SujetViewSet,
 )
-from .views.explication import ExpliquerQuestionView
-from .views.correction import CorrigerReponseView
 from .views.chat import ChatIAView, ConversationsIAView, QuotaIAView
-from .views.auth import (
-    ConnexionView,
-    DeconnexionView,
-    InscriptionView,
-    ProfilView,
-    VerifierEmailView,
-)
+from .views.correction import CorrigerReponseView
+from .views.explication import ExpliquerQuestionView
 from .views.quiz_pool import QuizPoolView
 from .views.resultats import SoumettreResultatView
 

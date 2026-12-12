@@ -6,8 +6,9 @@ Changer d'IA (OpenAI, Mistral, un faux fournisseur pour les tests...)
 revient à écrire une nouvelle classe qui respecte ce contrat.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol, Sequence
+from typing import Protocol
 
 
 @dataclass(frozen=True)

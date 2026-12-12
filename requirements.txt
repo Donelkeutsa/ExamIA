@@ -4,6 +4,7 @@ django-filter>=24.0
 google-genai>=0.3
 Pillow>=10.0
 psycopg2-binary>=2.9
+python-dotenv>=1.0       # lit le fichier .env (secrets) au démarrage
 
 # Ajouts pour la production (Render)
 gunicorn>=22.0          # serveur WSGI de production (remplace runserver)

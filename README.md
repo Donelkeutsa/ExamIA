@@ -1,5 +1,7 @@
 # ExamIA — Backend
 
+[![CI](https://github.com/Donelkeutsa/ExamIA/actions/workflows/ci.yml/badge.svg)](https://github.com/Donelkeutsa/ExamIA/actions/workflows/ci.yml)
+
 **ExamIA** est une application mobile qui aide les élèves du secondaire à préparer leurs examens : anciens sujets, quiz, correction de copies et un assistant IA qui explique les questions.
 Ce dépôt contient l'**API REST** (Django) utilisée par l'application mobile Flutter → [examia_app](https://github.com/Donelkeutsa/examia_app).
 
@@ -107,6 +109,21 @@ L'API est disponible sur `http://127.0.0.1:55000/api/`.
 - Hook **gitleaks** (via pre-commit) qui bloque automatiquement tout commit contenant un secret
 
 <img src="docs/captures/hook_gitleaks.png" alt="gitleaks bloque un commit contenant une clé" width="600">
+## Qualité du code
+
+À chaque push, GitHub Actions lance automatiquement :
+
+- **Ruff** (linter) : `ruff check .`
+- **pytest** : 40 tests, avec un **seuil de couverture de 70 %** (actuellement ≈ 82 %)
+
+En local :
+
+```bash
+pip install -r requirements-dev.txt
+ruff check .
+python -m pytest
+```
+
 ## Vidéo démo
 
 ## Auteur

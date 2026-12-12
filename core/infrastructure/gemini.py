@@ -14,7 +14,7 @@ officiellement déprécié par Google.
 import json
 import logging
 import os
-from typing import Sequence
+from collections.abc import Sequence
 
 from django.conf import settings
 from google import genai
