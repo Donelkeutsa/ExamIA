@@ -1,8 +1,8 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 
-from .models import Classe, Matiere, Quiz, Serie, SerieClasseMatiere, Sujet
-from .serializers import (
+from core.models import Classe, Matiere, Quiz, Serie, SerieClasseMatiere, Sujet
+from core.interface.serializers import (
     ClasseSerializer,
     MatiereSerializer,
     QuizDetailSerializer,
