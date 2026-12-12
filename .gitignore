@@ -18,3 +18,8 @@ rapport_import.txt
 # Editeurs
 .idea/
 .vscode/
+
+# Tests
+.coverage
+htmlcov/
+.pytest_cache/
