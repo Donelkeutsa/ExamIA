@@ -1,0 +1,2 @@
+# Scripts shell : toujours en fins de ligne Unix (sinon le conteneur ne démarre pas)
+*.sh text eol=lf

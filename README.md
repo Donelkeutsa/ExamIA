@@ -102,6 +102,26 @@ python manage.py runserver 0.0.0.0:55000
 L'API est disponible sur `http://127.0.0.1:55000/api/`.
 
 
+## Lancer avec Docker
+
+L'image est construite en **deux étapes** (installation des dépendances, puis image d'exécution légère sans outils de build) et tourne avec un utilisateur non administrateur. Au démarrage, le conteneur applique les migrations puis lance **gunicorn**.
+
+```bash
+docker build -t examia .
+docker run -p 8000:8000 --env-file .env -e DATABASE_URL=postgres://examia_user:MOT_DE_PASSE@host.docker.internal:5432/examia examia
+```
+
+L'API répond alors sur http://localhost:8000 (par exemple http://localhost:8000/admin/).
+
+| Variable | Rôle |
+|---|---|
+| `DATABASE_URL` | Base PostgreSQL (`postgres://utilisateur:mot_de_passe@hôte:5432/base`) |
+| `SECRET_KEY` | Clé secrète Django (obligatoire en production) |
+| `DEBUG` | `False` en production |
+| `ALLOWED_HOSTS` | Domaines autorisés, séparés par des virgules |
+| `GEMINI_API_KEY` | Clé de l'API Gemini |
+| `PORT` | Port d'écoute (8000 par défaut) |
+
 ## Sécurité
 
 - Aucun secret dans le code : toutes les clés sont lues depuis un fichier `.env` non versionné
